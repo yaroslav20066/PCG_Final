@@ -1,32 +1,42 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Perlin_noise : MonoBehaviour {
-    [SerializeField] List<Color> layers;
-    [SerializeField] SpriteRenderer spriteRenderer;
+public class Perlin_noise : MonoBehaviour
+{
+    [SerializeField] private List<Color> layers = new List<Color>();
+    [SerializeField] private SpriteRenderer spriteRenderer;
 
-    int x;
-    int y;
-    PN_generate pN_Generate;
-    public void Set(int xx, int yy, PN_generate g) {
+    private int x;
+    private int y;
+    private PN_generate pN_Generate;
+
+    public GameObject Set(int xx, int yy, PN_generate g)
+    {
         x = xx;
         y = yy;
         pN_Generate = g;
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+
         UpdateState();
+        return gameObject;
     }
 
-    void UpdateState() {
-        transform.position = new Vector3(x, y, 0);
+    private void UpdateState() {
+        transform.position = new Vector3(x, y, 0f);
 
-        float npX = ((float)x + pN_Generate.offset) / pN_Generate.scale;
-        float npY = ((float)y + pN_Generate.offset) / pN_Generate.scale;
+        const float kOffset = 10000f;
+        float scale = Mathf.Max(0.0001f, pN_Generate.scale);
 
-        float d = Mathf.PerlinNoise(npX, npY);
+        float npX = ((float)x + pN_Generate.offset + kOffset) / scale;
+        float npY = ((float)y + pN_Generate.offset + kOffset) / scale;
+
+        float d = Mathf.PerlinNoise(npX, npY);          // 0..1
         int level = Mathf.FloorToInt(d * layers.Count);
-
-        level = Mathf.Max(level, 0);
-        level = Mathf.Min(level, layers.Count - 1);
+        level = Mathf.Clamp(level, 0, layers.Count - 1);
 
         spriteRenderer.color = layers[level];
     }
 }
+

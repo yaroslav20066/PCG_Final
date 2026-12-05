@@ -1,44 +1,64 @@
-using System.Data.SqlTypes;
 using UnityEngine;
 
 public class PN_generate : MonoBehaviour
 {
-    public const int SIZE = 80;
+    [SerializeField] private int SIZE = 60;
+    [SerializeField] private GameObject perlinNoisePrefab;
+    [SerializeField] private GameObject[] enterances;
 
-    [SerializeField] Perlin_noise perlin_Noise;
-    [HideInInspector] public float scale = 4;
+    [HideInInspector] public float scale = 4f;
     [HideInInspector] public float offset = 234523f;
-    float check_scale = -1;
-    float check_offset = -1;
 
-    void Start()
-    {
+    private GameObject[,] ground_sprites;
+    private float check_scale = -1f;
+    private float check_offset = -1f;
+
+    void Start() {
         scale = Random.Range(20f, 40f);
-        offset = Random.Range(0f, 100000f); 
+        offset = Random.Range(0f, 100000f);
+
+        ground_sprites = new GameObject[SIZE * 2, SIZE * 2];
+
+        Put_scale_offset();
+
+        Spawn_enterances();
     }
 
-    void Update()
+    void Put_scale_offset()
     {
-        if (check_scale < 0 || check_scale != scale)
-        {
+        if (check_scale < 0 || check_scale != scale) {
             Gen();
             check_scale = scale;
         }
-        if (check_offset < 0 || check_offset != offset)
-        {
+        if (check_offset < 0 || check_offset != offset) {
             Gen();
             check_offset = offset;
         }
     }
 
     void Gen()
-    {   
+    {
         for (int x = -SIZE; x < SIZE; x++)
         {
             for (int y = -SIZE; y < SIZE; y++)
             {
-                Instantiate(perlin_Noise, transform).Set(x, y, this);
+                var go = Instantiate(perlinNoisePrefab, transform);
+                var pn = go.GetComponent<Perlin_noise>();
+                pn.Set(x, y, this);
+
+                int ix = x + SIZE;
+                int iy = y + SIZE;
+                ground_sprites[ix, iy] = go;
             }
+        }
+    }
+
+    void Spawn_enterances()
+    {
+        for (int i = 0; i < enterances.Length; i++) {
+            GameObject pos = ground_sprites[Random.Range(0, (int)Mathf.Sqrt(ground_sprites.Length)),
+                                         Random.Range(0, (int)Mathf.Sqrt(ground_sprites.Length))];
+            Instantiate(enterances[i], pos.transform.position, Quaternion.identity, transform);
         }
     }
 }
