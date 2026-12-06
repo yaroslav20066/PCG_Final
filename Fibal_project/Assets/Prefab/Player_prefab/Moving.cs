@@ -20,6 +20,9 @@ public class Moving : MonoBehaviour
     private void Start() {
         body = GetComponent<Rigidbody2D>();
         body.freezeRotation = true;
+
+        Vector3 coord = Items_player.Instance.GetCoordinates();
+        this.transform.position = coord;
     }
 
     private void Awake() {
@@ -52,6 +55,7 @@ public class Moving : MonoBehaviour
     public void Interact(bool isInteract) {
         if (isInteract && in_zone) {
             Destroy(enterance_CA);
+            Items_player.Instance.SetCoordinates(this.transform.position.x, this.transform.position.y);
             Invoke("LoadScene", 1.0f);
         }
         

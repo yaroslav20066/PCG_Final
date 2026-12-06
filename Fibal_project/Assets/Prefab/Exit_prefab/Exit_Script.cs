@@ -12,7 +12,6 @@ public class Exit_Script : MonoBehaviour {
     {
         if (collision.gameObject.CompareTag("Player")) {
             if (Items_player.Instance.GetStar() != begin_stars) {
-                PN_generate.Instance.gameObject.SetActive(true);
                 Invoke("LoadScene", 0f);
             }
         }
