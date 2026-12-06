@@ -11,7 +11,7 @@ public class Enterance_CA_Script : MonoBehaviour
         {
             moving = collision.gameObject.GetComponent<Moving>();
             moving.SetZone(true);
-            moving.SetNameZone(algorithm_location);
+            moving.SetNameZone(algorithm_location, this);
         }
     }
     void OnTriggerExit2D(Collider2D collision)
@@ -19,7 +19,7 @@ public class Enterance_CA_Script : MonoBehaviour
         if (collision.gameObject.CompareTag("Player"))
         {
             moving.SetZone(false);
-            moving.SetNameZone("");
+            moving.SetNameZone("", null);
         }
     }
 }

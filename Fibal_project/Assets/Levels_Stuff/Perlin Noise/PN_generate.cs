@@ -13,7 +13,20 @@ public class PN_generate : MonoBehaviour
     private float check_scale = -1f;
     private float check_offset = -1f;
 
+    public static PN_generate Instance;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(transform.root.gameObject);
+    }
     void Start() {
+        if (Instance != this) return;
         scale = Random.Range(20f, 40f);
         offset = Random.Range(0f, 100000f);
 

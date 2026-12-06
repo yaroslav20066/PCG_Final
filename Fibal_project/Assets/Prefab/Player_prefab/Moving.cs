@@ -9,9 +9,9 @@ public class Moving : MonoBehaviour
     [SerializeField] private TextMeshProUGUI text;
     [SerializeField] private float speed = 3f;
     [SerializeField] private float jump_height = 4f;
-    private bool can_jump = false;
-    [HideInInspector] public bool in_zone = false; 
-    [HideInInspector] public string name_zone = "";
+    private bool in_zone = false; 
+    private string name_zone = "";
+    private Component enterance_CA = null;
 
     [SerializeField] private InputActionAsset inputActions;
     private InputAction moveAction;
@@ -51,6 +51,7 @@ public class Moving : MonoBehaviour
 
     public void Interact(bool isInteract) {
         if (isInteract && in_zone) {
+            Destroy(enterance_CA);
             Invoke("LoadScene", 1.0f);
         }
         
@@ -63,7 +64,8 @@ public class Moving : MonoBehaviour
         text.enabled = zone;
     }
 
-    public void SetNameZone(string algorithm_location) {
+    public void SetNameZone(string algorithm_location, Enterance_CA_Script thiss) {
         name_zone = algorithm_location;
+        enterance_CA = thiss;
     }
 }

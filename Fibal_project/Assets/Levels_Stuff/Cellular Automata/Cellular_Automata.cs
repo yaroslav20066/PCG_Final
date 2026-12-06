@@ -13,12 +13,14 @@ public class Cellular_Automata : MonoBehaviour
     // Count of iterations
     [SerializeField] private int COUNT = 10; 
     [SerializeField] private GameObject PLAYER_PREFAB;
-    [SerializeField] private GameObject FINISH_PREFAB;
+    [SerializeField] private GameObject star_prefab;
+    [SerializeField] private GameObject exit_prefab;
     private List<Vector2Int> MAINREGION;
     private int[,] NOISE_GRID;
 
     void Start()
     {
+        PN_generate.Instance.gameObject.SetActive(false);
         // step 1: generate initial random noise grid
         int density = DENSITY;
         NOISE_GRID = Make_noise_grid(density);
@@ -48,7 +50,8 @@ public class Cellular_Automata : MonoBehaviour
         Vector3 finishPos = new Vector3(finishCell.x, finishCell.y, 0);
 
         PLAYER_PREFAB.transform.position = playerPos;
-        Instantiate(FINISH_PREFAB, finishPos, Quaternion.identity, transform);
+        Instantiate(exit_prefab, playerPos, Quaternion.identity, transform);
+        Instantiate(star_prefab, finishPos, Quaternion.identity, transform);
     }
 
     // generate the grid
