@@ -464,10 +464,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PN_generate
   SIZE: 60
   perlinNoisePrefab: {fileID: 3863066932781137983, guid: b7326eec300186e49b55a996d474f8d6, type: 3}
-  enterances:
-  - {fileID: 8463826790934996692, guid: d42b6d8ea0b64cb47af2a6a5ecbb07d2, type: 3}
-  - {fileID: 8463826790934996692, guid: d42b6d8ea0b64cb47af2a6a5ecbb07d2, type: 3}
-  - {fileID: 8463826790934996692, guid: d42b6d8ea0b64cb47af2a6a5ecbb07d2, type: 3}
+  portalPrefab: {fileID: 8463826790934996692, guid: d42b6d8ea0b64cb47af2a6a5ecbb07d2, type: 3}
+  destinations:
+  - scene: CA_location
+    icon: {fileID: 0}
+  - scene: Garden_location
+    icon: {fileID: 0}
+  - scene: Mine_location
+    icon: {fileID: 0}
   scale: 4
   offset: 234523
 --- !u!4 &1805293241

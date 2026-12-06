@@ -17,18 +17,29 @@ public class Cellular_Automata : MonoBehaviour
 
     void Start()
     {
-        PN_generate.Instance.gameObject.SetActive(false);
+        if (PN_generate.Instance != null) PN_generate.Instance.gameObject.SetActive(false);
+        // step 1: generate initial random noise grid
         int density = DENSITY;
         NOISE_GRID = Make_noise_grid(density);
         NOISE_GRID = Apply_CA(NOISE_GRID, COUNT);
-        DrawMap(NOISE_GRID);
+        // step 3: instantiate tiles in the scene based on the grid
+        for (int x = 0; x < WIDTH; x++) NOISE_GRID[0, x] = NOISE_GRID[HEIGHT - 1, x] = 1;
+        for (int y = 0; y < HEIGHT; y++) NOISE_GRID[y, 0] = NOISE_GRID[y, WIDTH - 1] = 1;
+        // step 4: choose spawn positions and place player and finish
         SpawnPlayerAndStar(NOISE_GRID);
+        DrawMap(NOISE_GRID);
     }
 
     private void SpawnPlayerAndStar(int[,] grid)
     {
         List<List<Vector2Int>> regions = FindRegions(grid); 
 
+        // A deterministic refuge also handles a solid map or isolated single cells.
+        if (!regions.Exists(region => region.Count >= 2))
+        {
+            for (int x = 1; x < WIDTH - 1; x++) grid[HEIGHT / 2, x] = 0;
+            regions = FindRegions(grid);
+        }
         MAINREGION = regions[0];
 
         foreach (List<Vector2Int> r in regions)
@@ -36,14 +47,19 @@ public class Cellular_Automata : MonoBehaviour
                 MAINREGION = r;
             };
 
-        var (playerCell, finishCell) = PickFarthestPair(grid, MAINREGION); 
+        foreach (var region in regions)
+            if (region != MAINREGION)
+                foreach (var cell in region) grid[cell.y, cell.x] = 1;
+
+        var (playerCell, finishCell) = PickFarthestPair(grid, MAINREGION); // find the farthest path between player and finish
 
         Vector3 playerPos = new Vector3(playerCell.x, playerCell.y, 0);
         Vector3 finishPos = new Vector3(finishCell.x, finishCell.y, 0);
 
-        PLAYER_PREFAB.transform.position = playerPos;
+        PLAYER_PREFAB.GetComponent<Rigidbody2D>().position = playerPos;
         Instantiate(exit_prefab, playerPos, Quaternion.identity, transform);
-        Instantiate(star_prefab, finishPos, Quaternion.identity, transform);
+        if (!Items_player.Current.HasStar(gameObject.scene.name))
+            Instantiate(star_prefab, finishPos, Quaternion.identity, transform);
     }
 
     private int[,] Make_noise_grid(int density) {
