@@ -7,6 +7,7 @@ public class Moving : MonoBehaviour
 {
     [SerializeField] TextMeshProUGUI text;
     [SerializeField] float speed = 3f;
+    private int speed_percent = 0;
     [SerializeField] InputActionAsset inputActions;
     Rigidbody2D body;
     InputAction moveAction;
@@ -44,6 +45,8 @@ public class Moving : MonoBehaviour
         }
         direction = moveAction.ReadValue<Vector2>();
         Interact(interactAction.WasPressedThisFrame());
+
+
     }
 
     void FixedUpdate()
@@ -53,7 +56,9 @@ public class Moving : MonoBehaviour
 
     public void Move(Vector2 movement)
     {
-        body.MovePosition(body.position + Vector2.ClampMagnitude(movement, 1f) * (speed * Time.fixedDeltaTime));
+        Debug.Log(speed - speed * speed_percent / 100);
+        body.MovePosition(body.position + Vector2.ClampMagnitude(movement, 1f) * 
+            ((speed - speed * speed_percent / 100) * Time.fixedDeltaTime));
     }
 
     public void Interact(bool pressed)
@@ -62,4 +67,8 @@ public class Moving : MonoBehaviour
     }
 
     public void SetPortal(Enterance_CA_Script value) => portal = value;
+
+    public void SetDebuffSpeed(int percent) {
+        speed_percent = percent;
+    }
 }

@@ -7,6 +7,7 @@ public class Cellular_Automata : MonoBehaviour
     [SerializeField] private int HEIGHT = 75;
     [SerializeField] private GameObject FLOORTYLE;
     [SerializeField] private GameObject WALLTYLE;
+    [SerializeField] private GameObject WATERTYLE;
     [SerializeField] private int DENSITY = 50;
     [SerializeField] private int COUNT = 10; 
     [SerializeField] private GameObject PLAYER_PREFAB;
@@ -14,6 +15,9 @@ public class Cellular_Automata : MonoBehaviour
     [SerializeField] private GameObject exit_prefab;
     private List<Vector2Int> MAINREGION;
     private int[,] NOISE_GRID;
+    private int[,] Noise_Grid_Water;
+
+    private int[,] Noise_Grid_Map;
 
     void Start()
     {
@@ -22,12 +26,19 @@ public class Cellular_Automata : MonoBehaviour
         int density = DENSITY;
         NOISE_GRID = Make_noise_grid(density);
         NOISE_GRID = Apply_CA(NOISE_GRID, COUNT);
+
+        Noise_Grid_Water = Make_noise_grid(density);
+        Noise_Grid_Water = Apply_CA(Noise_Grid_Water, COUNT);
+
+        Noise_Grid_Map = OverlayingGrids(NOISE_GRID, Noise_Grid_Water);
+        
         // step 3: instantiate tiles in the scene based on the grid
-        for (int x = 0; x < WIDTH; x++) NOISE_GRID[0, x] = NOISE_GRID[HEIGHT - 1, x] = 1;
-        for (int y = 0; y < HEIGHT; y++) NOISE_GRID[y, 0] = NOISE_GRID[y, WIDTH - 1] = 1;
+        for (int x = 0; x < WIDTH; x++) Noise_Grid_Map[0, x] = Noise_Grid_Map[HEIGHT - 1, x] = 1;
+        for (int y = 0; y < HEIGHT; y++) Noise_Grid_Map[y, 0] = Noise_Grid_Map[y, WIDTH - 1] = 1;
+
         // step 4: choose spawn positions and place player and finish
-        SpawnPlayerAndStar(NOISE_GRID);
-        DrawMap(NOISE_GRID);
+        SpawnPlayerAndStar(Noise_Grid_Map);
+        DrawMap(Noise_Grid_Map);
     }
 
     private void SpawnPlayerAndStar(int[,] grid)
@@ -126,13 +137,32 @@ public class Cellular_Automata : MonoBehaviour
         return count;
     }
 
+    private int[,] OverlayingGrids(int[,] noise_grid, int[,] noise_water) {
+        int[,] noise = new int[HEIGHT, WIDTH];
+        for (int i = 0; i < HEIGHT; i++) {
+            for (int j = 0; j < WIDTH; j++) {
+                if ((noise_grid[i, j] == noise_water[i, j]) && noise_grid[i, j] == 0) {
+                    noise[i, j] = 2;
+                }
+                else if ((noise_grid[i, j] != noise_water[i, j]) && noise_grid[i, j] == 0) {
+                    noise[i, j] = 0;
+                }
+                else if (((noise_grid[i, j] == noise_water[i, j]) && noise_grid[i, j] == 1) 
+                || ((noise_grid[i, j] != noise_water[i, j]) && noise_grid[i, j] == 1)) {
+                    noise[i, j] = 1;
+                }
+            }
+        }
+        return noise;
+    }
+
     private List<List<Vector2Int>> FindRegions(int[,] grid) {
         bool[,] visited = new bool[HEIGHT, WIDTH];
         List<List<Vector2Int>> regions = new List<List<Vector2Int>>();
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) 
             {
-                if (grid[y, x] != 0 || visited[y, x]) continue;
+                if ((grid[y, x] != 0 && grid[y, x] != 2) || visited[y, x]) continue;
                 List<Vector2Int> region = new List<Vector2Int>();
                 Queue<Vector2Int> queue = new Queue<Vector2Int>();
                 queue.Enqueue(new Vector2Int(x, y));
@@ -153,7 +183,7 @@ public class Cellular_Automata : MonoBehaviour
                         int ny = c.y + d.y;
                         if (nx < 0 || ny < 0 || nx >= WIDTH || ny >= HEIGHT) 
                             continue;
-                        if (visited[ny, nx] || grid[ny, nx] != 0) 
+                        if (visited[ny, nx] || (grid[ny, nx] != 0 && grid[ny, nx] != 2)) 
                             continue;
                         visited[ny, nx] = true;
                         queue.Enqueue(new Vector2Int(nx, ny));
@@ -191,7 +221,7 @@ public class Cellular_Automata : MonoBehaviour
                 int nx = c.x + d.x, ny = c.y + d.y;
                 if (nx < 0 || ny < 0 || nx >= WIDTH || ny >= HEIGHT) 
                     continue;
-                if (grid[ny, nx] != 0 || dist[ny, nx] != -1) 
+                if ((grid[ny, nx] != 0 && grid[ny, nx] != 2) || dist[ny, nx] != -1) 
                     continue;
                 dist[ny, nx] = dist[c.y, c.x] + 1;
                 queue.Enqueue(new Vector2Int(nx, ny));
@@ -233,8 +263,11 @@ public class Cellular_Automata : MonoBehaviour
                 if (grid[y, x] == 1) {
                     Instantiate(WALLTYLE, pos, Quaternion.identity, transform);
                 }
-                else {
+                else if (grid[y, x] == 0){
                     Instantiate(FLOORTYLE, pos, Quaternion.identity, transform);
+                }
+                else if (grid[y, x] == 2) {
+                    Instantiate(WATERTYLE, pos, Quaternion.identity, transform);
                 }
             }
         }
