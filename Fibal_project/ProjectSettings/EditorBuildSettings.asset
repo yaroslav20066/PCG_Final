@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/CA_location.unity
     guid: 7154db75d7777f84dac19766cd043130
+  - enabled: 1
+    path: Assets/Scenes/Mine_location.unity
+    guid: 3e1b26d91586590991b246827cc5e8ec
+  - enabled: 1
+    path: Assets/Scenes/Garden_location.unity
+    guid: 893788c9f1635d59947352c64a9083f2
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

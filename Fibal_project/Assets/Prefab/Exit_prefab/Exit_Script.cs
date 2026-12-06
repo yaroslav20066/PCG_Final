@@ -1,24 +1,26 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class Exit_Script : MonoBehaviour {
-    [SerializeField] private GameObject player;
-    private int begin_stars;
-    void Start() {
-        begin_stars = Items_player.Instance.GetStar();
-    }
+public class Exit_Script : MonoBehaviour
+{
+    SpriteRenderer marker;
+    bool open;
 
-    void OnTriggerEnter2D(Collider2D collision)
+    void Start()
     {
-        if (collision.gameObject.CompareTag("Player")) {
-            if (Items_player.Instance.GetStar() != begin_stars) {
-                PN_generate.Instance.gameObject.SetActive(true);
-                Invoke("LoadScene", 0f);
-            }
-        }
+        marker = GetComponent<SpriteRenderer>();
+        marker.color = new Color(.48f, .55f, .61f);
     }
 
-    void LoadScene() {
-        SceneManager.LoadScene("SampleScene"); 
+    void Update()
+    {
+        if (open || !Items_player.Current.HasStar(SceneManager.GetActiveScene().name)) return;
+        open = true;
+        marker.color = new Color(.3f, 1f, .72f);
+    }
+
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player")) Items_player.Current.Return();
     }
 }

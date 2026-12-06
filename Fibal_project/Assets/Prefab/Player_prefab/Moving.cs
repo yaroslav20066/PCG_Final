@@ -5,67 +5,61 @@ using UnityEngine.SceneManagement;
 
 public class Moving : MonoBehaviour
 {
-    private Rigidbody2D body;
-    [SerializeField] private TextMeshProUGUI text;
-    [SerializeField] private float speed = 3f;
-    [SerializeField] private float jump_height = 4f;
-    private bool in_zone = false; 
-    private string name_zone = "";
-    private Component enterance_CA = null;
+    [SerializeField] TextMeshProUGUI text;
+    [SerializeField] float speed = 3f;
+    [SerializeField] InputActionAsset inputActions;
+    Rigidbody2D body;
+    InputAction moveAction;
+    InputAction interactAction;
+    Enterance_CA_Script portal;
+    Vector2 direction;
+    public Enterance_CA_Script Portal => portal;
 
-    [SerializeField] private InputActionAsset inputActions;
-    private InputAction moveAction;
-    private Vector2 moveDirection;
-    
-    private void Start() {
+    void Awake()
+    {
         body = GetComponent<Rigidbody2D>();
         body.freezeRotation = true;
+        moveAction = inputActions.FindAction("Player/Move", true);
+        interactAction = inputActions.FindAction("Player/Interact", true);
+        if (text != null) text.enabled = false;
     }
 
-    private void Awake() {
-        moveAction = inputActions.FindAction("Move");
+    void OnEnable() => inputActions.FindActionMap("Player").Enable();
+    void OnDisable() => inputActions.FindActionMap("Player").Disable();
+
+    void Start()
+    {
+        if (SceneManager.GetActiveScene().name == Items_player.World)
+            Items_player.Current.ArriveInWorld(body);
     }
 
-    private void OnEnable() {
-        inputActions.Enable();
-    }
-
-    private void OnDisable() {
-        inputActions.Disable();
-    }
-
-    private void Update() {
-        moveDirection = moveAction.ReadValue<Vector2>();
-        Interact(inputActions.FindAction("Interact").WasPressedThisFrame());
-    }
-
-    private void FixedUpdate() {
-        Move(moveDirection);
-    }
-
-    public void Move(Vector2 direction) {
-        Vector2 moveVector = (transform.up * direction.y + transform.right * direction.x) 
-                         * speed * Time.fixedDeltaTime;
-        body.MovePosition(transform.position + (Vector3)moveVector);
-    }
-
-    public void Interact(bool isInteract) {
-        if (isInteract && in_zone) {
-            Destroy(enterance_CA);
-            Invoke("LoadScene", 1.0f);
+    void Update()
+    {
+        var run = Items_player.Current;
+        if (run.Finished)
+        {
+            direction = Vector2.zero;
+            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) run.Restart();
+            return;
         }
-        
-    }
-    void LoadScene() {
-        SceneManager.LoadScene(name_zone); 
-    }
-    public void SetZone(bool zone) {
-        in_zone = zone;
-        text.enabled = zone;
+        direction = moveAction.ReadValue<Vector2>();
+        Interact(interactAction.WasPressedThisFrame());
     }
 
-    public void SetNameZone(string algorithm_location, Enterance_CA_Script thiss) {
-        name_zone = algorithm_location;
-        enterance_CA = thiss;
+    void FixedUpdate()
+    {
+        if (!Items_player.Current.Finished) Move(direction);
     }
+
+    public void Move(Vector2 movement)
+    {
+        body.MovePosition(body.position + Vector2.ClampMagnitude(movement, 1f) * (speed * Time.fixedDeltaTime));
+    }
+
+    public void Interact(bool pressed)
+    {
+        if (pressed && portal != null) Items_player.Current.Enter(portal.Destination, body.position);
+    }
+
+    public void SetPortal(Enterance_CA_Script value) => portal = value;
 }

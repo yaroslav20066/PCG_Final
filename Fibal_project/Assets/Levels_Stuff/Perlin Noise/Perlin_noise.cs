@@ -6,6 +6,7 @@ public class Perlin_noise : MonoBehaviour
     [SerializeField] private List<Color> layers = new List<Color>();
     [SerializeField] private SpriteRenderer spriteRenderer;
 
+    public bool IsLand { get; private set; }
     private int x;
     private int y;
     private PN_generate pN_Generate;
@@ -36,6 +37,7 @@ public class Perlin_noise : MonoBehaviour
         int level = Mathf.FloorToInt(d * layers.Count);
         level = Mathf.Clamp(level, 0, layers.Count - 1);
 
+        IsLand = level < layers.Count - 2;
         spriteRenderer.color = layers[level];
     }
 }
