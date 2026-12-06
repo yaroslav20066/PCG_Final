@@ -354,7 +354,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4eeb3bbaf9737fb4bb5bb29750942934, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Items_player
-  text_stars: {fileID: 0}
 --- !u!1 &1606076288
 GameObject:
   m_ObjectHideFlags: 0
@@ -468,11 +467,11 @@ MonoBehaviour:
   portalPrefab: {fileID: 8463826790934996692, guid: d42b6d8ea0b64cb47af2a6a5ecbb07d2, type: 3}
   destinations:
   - scene: CA_location
-    icon: {fileID: 21300000, guid: 5b48663d0f485f97967638cf23acb3fd, type: 3}
-  - scene: Mine_location
-    icon: {fileID: 21300000, guid: 68134bfe8f745a56905889d157e47ba4, type: 3}
+    icon: {fileID: 0}
   - scene: Garden_location
-    icon: {fileID: 21300000, guid: 0104bf70ebac5d849aee361aee488f96, type: 3}
+    icon: {fileID: 0}
+  - scene: Mine_location
+    icon: {fileID: 0}
   scale: 4
   offset: 234523
 --- !u!4 &1805293241
