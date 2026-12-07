@@ -12,6 +12,7 @@ public class Check_Surface : MonoBehaviour {
     private Moving moving;
     private SpriteRenderer sprite;
     [SerializeField] Sprite red_stickman_mount;
+    [SerializeField] Sprite red_stickman_boat;
     [SerializeField] Sprite red_stickman;
 
     void Start() {
@@ -24,7 +25,8 @@ public class Check_Surface : MonoBehaviour {
             waterContactCount += 1;
             moving.SetDebuffSpeed(debuf_speed_percant);
         }
-        if (collision.gameObject.CompareTag("PN Mountain")) {
+        if (collision.gameObject.CompareTag("PN Mountain") 
+            || collision.gameObject.CompareTag("PN Snow")) {
             mountainContactCount += 1;
             moving.SetDebuffSpeed(debuf_speed_mountain);
             sprite.sprite = red_stickman_mount;
@@ -32,6 +34,7 @@ public class Check_Surface : MonoBehaviour {
         if (collision.gameObject.CompareTag("PN Water")) {
             LakeContactCount += 1;
             moving.SetDebuffSpeed(buf_speed_lake);
+            sprite.sprite = red_stickman_boat;
         }
     }
     void OnTriggerExit2D(Collider2D collision)
@@ -42,7 +45,8 @@ public class Check_Surface : MonoBehaviour {
                 moving.SetDebuffSpeed(0);
             }
         }
-        if (collision.gameObject.CompareTag("PN Mountain")) {
+        if (collision.gameObject.CompareTag("PN Mountain") 
+            || collision.gameObject.CompareTag("PN Snow")) {
             mountainContactCount -= 1;
             if (Math.Max(mountainContactCount, 0) == 0) {
                 moving.SetDebuffSpeed(0);

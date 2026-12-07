@@ -507,6 +507,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Check_Surface
   red_stickman_mount: {fileID: 3897302837194402937, guid: b38ccd242647f9c40b30f192e51c3656, type: 3}
+  red_stickman_boat: {fileID: -4032481707582436298, guid: 05ddb99e18a4c2247b016ce48c251974, type: 3}
   red_stickman: {fileID: -7914399510029510244, guid: e89c0b6f4866e4d478bab517d2700d73, type: 3}
 --- !u!1001 &3089264506944569093
 PrefabInstance:

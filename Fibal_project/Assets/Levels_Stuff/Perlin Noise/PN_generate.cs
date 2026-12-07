@@ -56,6 +56,7 @@ public class PN_generate : MonoBehaviour
                 if (sprite.color == color_snow) {
                     tile.tag = "PN Snow";
                     tile.AddComponent<BoxCollider2D>();
+                    tile.GetComponent<BoxCollider2D>().isTrigger = true;
                 }
                 else if (sprite.color == color_mount || sprite.color == color_piedmount) {
                     tile.tag = "PN Mountain";
