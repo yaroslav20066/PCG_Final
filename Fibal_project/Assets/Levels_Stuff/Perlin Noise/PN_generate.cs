@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class PN_generate : MonoBehaviour
@@ -18,6 +19,14 @@ public class PN_generate : MonoBehaviour
     [HideInInspector] public float offset = 234523f;
     public static PN_generate Instance { get; private set; }
     Enterance_CA_Script[] portals;
+
+    Color color_snow = new Color(1f, 1f, 1f, 1f);
+    Color color_mount = new Color(0.366f, 0.366f, 0.366f, 1f);
+    Color color_piedmount = new Color(0.517f, 0.506f, 0.506f, 1f);
+    Color color_forest = new Color(0.182f, 0.758f, 0.257f, 1f);
+    Color color_sand = new Color(1f, 0.975f, 0f, 1f);
+    Color color_light_water = new Color(0f, 0.758f, 1f, 1f);
+    Color color_water = new Color(0f, 0.413f, 1f, 1f);
 
     void Awake()
     {
@@ -42,6 +51,28 @@ public class PN_generate : MonoBehaviour
             {
                 var tile = Instantiate(perlinNoisePrefab, transform).GetComponent<Perlin_noise>();
                 tile.Set(x, y, this);
+                SpriteRenderer sprite = tile.GetComponent<SpriteRenderer>();
+
+                if (sprite.color == color_snow) {
+                    tile.tag = "PN Snow";
+                    tile.AddComponent<BoxCollider2D>();
+                }
+                else if (sprite.color == color_mount || sprite.color == color_piedmount) {
+                    tile.tag = "PN Mountain";
+                    tile.AddComponent<BoxCollider2D>();
+                    tile.GetComponent<BoxCollider2D>().isTrigger = true;
+                }
+                else if (sprite.color == color_forest || sprite.color == color_sand) {
+                    tile.tag = "PN Ground";
+                    tile.AddComponent<BoxCollider2D>();
+                    tile.GetComponent<BoxCollider2D>().isTrigger = true;
+                }
+                else if (sprite.color == color_light_water || sprite.color == color_water) {
+                    tile.tag = "PN Water";
+                    tile.AddComponent<BoxCollider2D>();
+                    tile.GetComponent<BoxCollider2D>().isTrigger = true;
+                }
+
                 ground[x + SIZE, y + SIZE] = tile;
             }
 

@@ -54,9 +54,7 @@ public class Moving : MonoBehaviour
         if (!Items_player.Current.Finished) Move(direction);
     }
 
-    public void Move(Vector2 movement)
-    {
-        Debug.Log(speed - speed * speed_percent / 100);
+    public void Move(Vector2 movement) {
         body.MovePosition(body.position + Vector2.ClampMagnitude(movement, 1f) * 
             ((speed - speed * speed_percent / 100) * Time.fixedDeltaTime));
     }

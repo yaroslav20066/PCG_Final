@@ -7,6 +7,10 @@ TagManager:
   - Wall
   - Water
   - Floor
+  - PN Water
+  - PN Ground
+  - PN Mountain
+  - PN Snow
   layers:
   - Default
   - TransparentFX

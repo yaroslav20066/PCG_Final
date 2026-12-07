@@ -11,8 +11,7 @@ public class Perlin_noise : MonoBehaviour
     private int y;
     private PN_generate pN_Generate;
 
-    public GameObject Set(int xx, int yy, PN_generate g)
-    {
+    public GameObject Set(int xx, int yy, PN_generate g) {
         x = xx;
         y = yy;
         pN_Generate = g;
